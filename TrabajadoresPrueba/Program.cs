@@ -1,7 +1,21 @@
+using Microsoft.EntityFrameworkCore;
+using TrabajadoresPrueba.Core.Interfaces;
+using TrabajadoresPrueba.Core.Services;
+using TrabajadoresPrueba.Infrastructure.Data;
+using TrabajadoresPrueba.Infrastructure.Repositories;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Configurar DbContext con SQL Server
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Dependency Injection
+builder.Services.AddScoped<ITrabajadorRepository, TrabajadorRepository>();
+builder.Services.AddScoped<ITrabajadorService, TrabajadorService>();
 
 var app = builder.Build();
 

@@ -1,0 +1,164 @@
+@model IEnumerable<TrabajadoresPrueba.Core.DTOs.TrabajadorDto>
+
+@{
+    ViewData["Title"] = "Gestión de Trabajadores";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2>Gestión de Trabajadores</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <button type="button" class="btn btn-primary" onclick="abrirModalCrear()">
+                <i class="bi bi-plus-circle"></i> Nuevo Trabajador
+            </button>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="btn-group" role="group" aria-label="Filtro por sexo">
+                <a href="@Url.Action("Index")" class="btn btn-outline-secondary @(ViewBag.FiltroSexo == null ? "active" : "")">
+                    Todos
+                </a>
+                <a href="@Url.Action("Index", new { sexo = 'M' })" class="btn btn-outline-primary @(ViewBag.FiltroSexo?.ToString() == "M" ? "active" : "")">
+                    Masculino
+                </a>
+                <a href="@Url.Action("Index", new { sexo = 'F' })" class="btn btn-outline-warning @(ViewBag.FiltroSexo?.ToString() == "F" ? "active" : "")">
+                    Femenino
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Foto</th>
+                            <th>Nombre Completo</th>
+                            <th>Documento</th>
+                            <th>Sexo</th>
+                            <th>Edad</th>
+                            <th>Dirección</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            @foreach (var trabajador in Model)
+                            {
+                                var rowClass = trabajador.Sexo == "M" ? "table-primary" : "table-warning";
+                                <tr class="@rowClass">
+                                    <td class="text-center">
+                                        @if (!string.IsNullOrEmpty(trabajador.Foto))
+                                        {
+                                            <img src="@trabajador.Foto" alt="Foto" class="img-thumbnail" style="width: 50px; height: 50px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; border-radius: 4px;">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>@trabajador.NombreCompleto</td>
+                                    <td>@trabajador.TipoDocumento: @trabajador.NumeroDocumento</td>
+                                    <td>@(trabajador.Sexo == "M" ? "Masculino" : "Femenino")</td>
+                                    <td>@trabajador.Edad años</td>
+                                    <td>@(trabajador.Direccion ?? "N/A")</td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-warning" onclick="abrirModalEditar(@trabajador.Id)" title="Editar">
+                                            <i class="bi bi-pencil-fill"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-danger" onclick="abrirModalEliminar(@trabajador.Id)" title="Eliminar">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-center">No hay trabajadores registrados</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalContainer"></div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script>
+        function abrirModalCrear() {
+            $.get('@Url.Action("Create", "Trabajadores")', function(data) {
+                $('#modalContainer').html(data);
+                $('#modalTrabajador').modal('show');
+            });
+        }
+
+        function abrirModalEditar(id) {
+            $.get('@Url.Action("Edit", "Trabajadores")/' + id, function(data) {
+                $('#modalContainer').html(data);
+                $('#modalTrabajador').modal('show');
+            });
+        }
+
+        function abrirModalEliminar(id) {
+            $.get('@Url.Action("Delete", "Trabajadores")/' + id, function(data) {
+                $('#modalContainer').html(data);
+                $('#modalEliminar').modal('show');
+            });
+        }
+
+        $(document).on('submit', 'form', function(e) {
+            e.preventDefault();
+            var form = $(this);
+            var formData = new FormData(form[0]);
+
+            $.ajax({
+                url: form.attr('action'),
+                type: form.attr('method'),
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                },
+                error: function(xhr) {
+                    alert('Error: ' + xhr.responseText);
+                }
+            });
+        });
+    </script>
+}
