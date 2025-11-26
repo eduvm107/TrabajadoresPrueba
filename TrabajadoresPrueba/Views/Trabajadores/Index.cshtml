@@ -149,14 +149,37 @@
                 processData: false,
                 contentType: false,
                 success: function(response) {
-                    if (response.success) {
+                    // Si la respuesta es JSON con success=true, recargar la página
+                    if (response && response.success) {
                         location.reload();
-                    } else {
+                    }
+                    // Si la respuesta es JSON con success=false, mostrar error
+                    else if (response && response.success === false) {
                         alert('Error: ' + response.message);
+                    }
+                    // Si la respuesta es HTML (partial view con errores de validación)
+                    else if (typeof response === 'string' && response.indexOf('<form') !== -1) {
+                        // Reemplazar el contenido del modal con el formulario que contiene los errores
+                        $('#modalContainer').html(response);
+                        $('#modalTrabajador').modal('show');
+
+                        // Reinicializar la validación de jQuery
+                        var newForm = $('#modalContainer form');
+                        $.validator.unobtrusive.parse(newForm);
                     }
                 },
                 error: function(xhr) {
-                    alert('Error: ' + xhr.responseText);
+                    // Si el error es HTML (partial view con errores)
+                    if (xhr.responseText && xhr.responseText.indexOf('<form') !== -1) {
+                        $('#modalContainer').html(xhr.responseText);
+                        $('#modalTrabajador').modal('show');
+
+                        // Reinicializar la validación de jQuery
+                        var newForm = $('#modalContainer form');
+                        $.validator.unobtrusive.parse(newForm);
+                    } else {
+                        alert('Error: ' + (xhr.responseJSON?.message || xhr.responseText || 'Ocurrió un error inesperado'));
+                    }
                 }
             });
         });
